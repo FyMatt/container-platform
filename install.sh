@@ -1,4 +1,3 @@
-```bash
 #!/bin/bash
 
 # 颜色定义
@@ -147,6 +146,7 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target
 EOF
+        # 👆 关键修复：EOF 必须顶格，无任何缩进
         
         sudo systemctl daemon-reload
         echo -e "${GREEN}✅ 服务已创建${NC}"
