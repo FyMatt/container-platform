@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>容器云平台 · 登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at 10% 30%, #1e2b5e, #0b0f1c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 动态背景光效 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(100, 150, 255, 0.15), transparent 50%);
+            animation: move 20s infinite alternate;
+        }
+        @keyframes move {
+            0% { transform: translate(-20%, -20%) rotate(0deg); }
+            100% { transform: translate(10%, 10%) rotate(10deg); }
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 36px;
+            padding: 48px 44px;
+            width: 420px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            color: white;
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .docker-icon {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 3.5rem;
+            filter: drop-shadow(0 8px 15px #00000040);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 36px;
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        h2 i { color: #a5b4fc; margin-right: 10px; }
+        .input-group { margin-bottom: 24px; }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e0e7ff;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            font-size: 1rem;
+            color: white;
+            outline: none;
+            transition: all 0.25s;
+        }
+        input:focus {
+            border-color: #a5b4fc;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 20px rgba(165, 180, 252, 0.3);
+        }
+        input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            margin-top: 12px;
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(118, 75, 162, 0.5);
+        }
+        .error {
+            color: #ffb4b4;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.9rem;
+            min-height: 24px;
+        }
+        .hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-top: 25px;
+        }
+        /* 装饰性圆圈 */
+        .decor-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(165, 180, 252, 0.05);
+            z-index: 1;
+        }
+        .c1 { width: 300px; height: 300px; top: -100px; left: -100px; }
+        .c2 { width: 500px; height: 500px; bottom: -200px; right: -150px; }
+    </style>
+</head>
+<body>
+    <div class="decor-circle c1"></div>
+    <div class="decor-circle c2"></div>
+
+    <div class="login-box">
+        <div class="docker-icon">🐋</div>
+        <h2><i class="fas fa-cloud"></i>容器云平台</h2>
+        <div class="input-group">
+            <label><i class="fas fa-user" style="margin-right: 8px;"></i>用户名</label>
+            <input type="text" id="username" value="admin" placeholder="请输入用户名" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-lock" style="margin-right: 8px;"></i>密码</label>
+            <input type="password" id="password" value="admin123" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <button onclick="login()"><i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>登 录</button>
+        <div class="error" id="error"></div>
+        <div class="hint">默认账号 admin / admin123</div>
+    </div>
+
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script>
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error');
+            
+            // 前端简单校验
+            if (!username || !password) {
+                errorDiv.textContent = '用户名和密码不能为空';
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.token) {
+                    // 登录成功，跳转到主页
+                    window.location.href = '/static/index.html';
+                } else {
+                    errorDiv.textContent = data.error || '登录失败，请检查用户名或密码';
+                }
+            } catch (err) {
+                console.error('登录请求错误:', err);
+                errorDiv.textContent = '网络错误，请检查服务器连接';
+            }
+        }
+        
+        // 回车登录
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+        
+        // 输入时清除错误提示
+        document.getElementById('username').addEventListener('input', () => {
+            document.getElementById('error').textContent = '';
+        });
+        document.getElementById('password').addEventListener('input', () => {
+            document.getElementById('error').textContent = '';
+        });
+    </script>
+</body>
+</html>
